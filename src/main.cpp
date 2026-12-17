@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include "MotorDriver.h"
 
 constexpr uint8_t STBY_PIN = 4;
 constexpr uint8_t AIN1_PIN = 5;
@@ -15,48 +16,6 @@ StopMode selectedStopMode = StopMode::Coast;
 unsigned long motorStartedAt = 0;
 bool testRunning = false;
 bool pwmReduced = false;
-
-class MotorDriver {
-  public:
-    MotorDriver(uint8_t standByPin, uint8_t input1Pin, uint8_t input2Pin):
-      standByPin_(standByPin), input1Pin_(input1Pin), input2Pin_(input2Pin) {}
-
-    void begin();
-    void driveForward(uint8_t pwm);
-    void coast();
-    void brake();
-
-  private:
-  const uint8_t standByPin_;
-  const uint8_t input1Pin_;
-  const uint8_t input2Pin_;
-};
-
-void MotorDriver::begin() {
-  pinMode(standByPin_, OUTPUT);
-  pinMode(input1Pin_, OUTPUT);
-  pinMode(input2Pin_, OUTPUT);
-
-  digitalWrite(standByPin_, LOW);
-  digitalWrite(input1Pin_, LOW);
-  digitalWrite(input2Pin_, LOW);
-}
-
-void MotorDriver::driveForward(uint8_t pwm) {
-  digitalWrite(input2Pin_, LOW);
-  analogWrite(input1Pin_, pwm);
-  digitalWrite(standByPin_, HIGH);
-}
-
-void MotorDriver::coast() {
-  digitalWrite(input1Pin_, LOW);
-  digitalWrite(input2Pin_, LOW);
-}
-
-void MotorDriver::brake() {
-  digitalWrite(input1Pin_, HIGH);
-  digitalWrite(input2Pin_, HIGH);
-}
 
 MotorDriver motor(STBY_PIN, AIN1_PIN, AIN2_PIN);
 
