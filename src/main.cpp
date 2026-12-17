@@ -22,6 +22,9 @@ class MotorDriver {
       standByPin_(standByPin), input1Pin_(input1Pin), input2Pin_(input2Pin) {}
 
     void begin();
+    void driveForward(uint8_t pwm);
+    void coast();
+    void brake();
 
   private:
   const uint8_t standByPin_;
@@ -39,6 +42,22 @@ void MotorDriver::begin() {
   digitalWrite(input2Pin_, LOW);
 }
 
+void MotorDriver::driveForward(uint8_t pwm) {
+  digitalWrite(input2Pin_, LOW);
+  analogWrite(input1Pin_, pwm);
+  digitalWrite(standByPin_, HIGH);
+}
+
+void MotorDriver::coast() {
+  digitalWrite(input1Pin_, LOW);
+  digitalWrite(input2Pin_, LOW);
+}
+
+void MotorDriver::brake() {
+  digitalWrite(input1Pin_, HIGH);
+  digitalWrite(input2Pin_, HIGH);
+}
+
 MotorDriver motor(STBY_PIN, AIN1_PIN, AIN2_PIN);
 
 void setup() {
@@ -48,27 +67,11 @@ void setup() {
   Serial.println("Nano ready: c = coast, b = brake");
 }
 
-void driveForward(uint8_t pwm) {
-  digitalWrite(AIN2_PIN, LOW);
-  analogWrite(AIN1_PIN, pwm);
-  digitalWrite(STBY_PIN, HIGH);
-}
-
-void coast() {
-    digitalWrite(AIN1_PIN, LOW);
-    digitalWrite(AIN2_PIN, LOW);
-}
-
-void brake() {
-    digitalWrite(AIN1_PIN, HIGH);
-    digitalWrite(AIN2_PIN, HIGH);
-}
-
 void startMotorTest(StopMode stopMode) {
   selectedStopMode = stopMode;
   pwmReduced = false;
 
-  driveForward(START_PWM);
+  motor.driveForward(START_PWM);
 
   motorStartedAt = millis();
   testRunning = true;
@@ -79,10 +82,10 @@ void startMotorTest(StopMode stopMode) {
 
 void finishMotorTest() {
   if (selectedStopMode == StopMode::Brake) {
-    brake();
+    motor.brake();
     Serial.println("Brake");
   } else {
-    coast();
+    motor.coast();
     Serial.println("Coast");
   }
 
@@ -96,7 +99,7 @@ void loop() {
     if (elapsedMs >= TEST_DURATION_MS) {
       finishMotorTest();
     } else if (!pwmReduced && elapsedMs >= PWM_REDUCTION_MS) {
-      driveForward(REDUCED_PWM);
+      motor.driveForward(REDUCED_PWM);
       pwmReduced = true;
 
       Serial.print("PWM reduced to ");
