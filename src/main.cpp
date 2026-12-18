@@ -2,24 +2,32 @@
 
 constexpr uint8_t ENCODER_FL_PIN = 2;
 
-int  previousEncoderValue {LOW};
-uint32_t pulseCount {0};
+volatile uint32_t pulseCount {0};
+uint32_t previousPulseCount {0};
+
+void onEncoderPulse() {
+  pulseCount += 1;
+}
 
 void setup() {
   Serial.begin(115200);
 
   pinMode(ENCODER_FL_PIN, INPUT);
-  previousEncoderValue = digitalRead(ENCODER_FL_PIN);
+
+  attachInterrupt(
+    digitalPinToInterrupt(ENCODER_FL_PIN),
+    onEncoderPulse, 
+    RISING
+  );
 }
 
 void loop() {
-  int currentEncoderValue = digitalRead(ENCODER_FL_PIN);
+  noInterrupts();
+  uint32_t snapshot = pulseCount;
+  interrupts();
 
-  if(previousEncoderValue == LOW && currentEncoderValue == HIGH) {
-    pulseCount += 1;
-
-    Serial.println(pulseCount);
+  if(previousPulseCount != snapshot) {
+    Serial.println(snapshot);
+    previousPulseCount = snapshot;
   }
-
-  previousEncoderValue = currentEncoderValue;
 }
