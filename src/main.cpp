@@ -26,18 +26,22 @@ void setup() {
 
 void loop() {
   uint32_t currentTime = millis();
-  uint32_t elapsedTime = currentTime - previousTime;
+  uint32_t elapsedTimeMillis = currentTime - previousTime;
 
-  if(elapsedTime >= SAMPLE_INTERVAL_MS) {
+  if(elapsedTimeMillis >= SAMPLE_INTERVAL_MS) {
+    float elapsedTimeSeconds = static_cast<float>(elapsedTimeMillis) / 1000;
+
     noInterrupts();
     uint32_t currentPulseCount = pulseCount;
     interrupts();
 
     uint32_t pulseDelta = currentPulseCount - previousPulseCount;
     float revolutions = static_cast<float>(pulseDelta) / ENCODER_PPR;
+    float rps = revolutions / elapsedTimeSeconds;
+    float rpm = rps * 60.0f;
 
     // Serial.println(pulseDelta);
-    Serial.println(revolutions);
+    Serial.println(rpm);
 
     previousTime = currentTime;
     previousPulseCount = currentPulseCount;
