@@ -5,6 +5,7 @@ constexpr uint32_t SAMPLE_INTERVAL_MS {1000};
 
 volatile uint32_t pulseCount {0};
 uint32_t previousTime {0};
+uint32_t previousPulseCount {0};
 
 void onEncoderPulse() {
   pulseCount += 1;
@@ -27,10 +28,14 @@ void loop() {
 
   if(currentTime - previousTime >= SAMPLE_INTERVAL_MS) {
     noInterrupts();
-    uint32_t snapshot = pulseCount;
+    uint32_t currentPulseCount = pulseCount;
     interrupts();
 
-    Serial.println(snapshot);
+    uint32_t pulseDelta = currentPulseCount - previousPulseCount;
+
+    Serial.println(pulseDelta);
+
     previousTime = currentTime;
+    previousPulseCount = currentPulseCount;
   }
 }
