@@ -14,3 +14,6 @@ Read docs/PROJECT_STATUS.md, the active stage of docs/MASTER_PLAN.md, the newest
 
 ## Close a working session
 On “na dziś tyle” or a completed exercise, update the local docs directly. No routine ZIP exchange. Record reported measurements with units, setup and origin in docs/LABORATORY_TESTS.md. Separate estimates, code review, builds and observed results. Append docs/ENGINEERING_LOG.md. Update docs/MASTER_PLAN.md and docs/PROJECT_STATUS.md with remaining issues and one precise next action. Append approved decisions only to docs/DECISIONS.md. Update wiring and component records only when facts change. Show changed files, checks and open questions. Leave the project ready for a fresh session.
+
+## Knowledge Base
+After discussing a significant theoretical topic, maintain docs/knowledge-base/ without waiting for a reminder. Read its README.md and relevant chapter first. Extend existing explanations, derivations and examples without losing prior material. Create subject files as needed, update links and report changed files and sections. Follow the README editorial guidelines. This collection uses Polish prose with English titles, technical terms and identifiers as an exception to the English technical entry rule. Keep measurements, decisions and project status in their respective records.
